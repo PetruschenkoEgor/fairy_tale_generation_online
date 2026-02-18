@@ -24,14 +24,14 @@ class GigaChatTextGenerator(GigaChatBase):
             repetition_penalty: Optional[float] = 1.1,
     ) -> str:
         """
-        Генерирует текст на основе промпта.
+        Генерирует текст по промпту.
 
         Args:
             prompt: Запрос пользователя
             system_prompt: Системный промпт (задает роль модели)
             model: Модель для генерации
             temperature: Температура
-            max_tokens: Максимальное количество токенов при ответе
+            max_tokens: Максимальное количество токенов
             top_p: Альтернатива temperature
             repetition_penalty: Количество повторений слов(больше 1 - меньше повторений)
 

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from fastapi import FastAPI, HTTPException
@@ -5,8 +6,10 @@ from fastapi.middleware.cors import CORSMiddleware  # Разрешим запр�
 from pydantic import BaseModel
 # from openai import OpenAI
 from dotenv import load_dotenv
+from starlette.staticfiles import StaticFiles
 
 from backend.api.giga_chat.auth import GigaChatAuth
+from backend.api.giga_chat.image_generate import GigaChatImageGenerator
 from backend.api.giga_chat.text_generate import GigaChatTextGenerator
 from backend.config.config import GIGA_CHAT_CLIENT_ID, GIGA_CHAT_CLIENT_SECRET
 
@@ -15,6 +18,12 @@ load_dotenv()
 logger = logging.getLogger(__name__)
 
 app = FastAPI()
+
+# Создаем директорию для изображений
+os.makedirs("./generated_images", exist_ok=True)
+
+# Раздаем статические файлы
+app.mount("/images", StaticFiles(directory="./generated_images"), name="images")
 
 app.add_middleware(
     CORSMiddleware,
@@ -44,17 +53,40 @@ async def generate_fairy_tale(request: ThemeRequest):
     text_generate = GigaChatTextGenerator(auth)
 
     # Запрос к GigaChat на генерацию изображений
+    image_generate = GigaChatImageGenerator(auth)
 
     try:
+        # Генерация теста и картинки последовательная, тк если генерировать параллельно, то возникает 429 ошибка
+        # Генерация текста и картинки не совсем быстрая(это уже особенность GigaChat), для ускорения можно использовать
+        # более легкую модель для генерации текста, либо использовать другой более быстрый ИИ-API, но цели на скорость
+        # не было, поэтому я использовал первый попавшийся бесплатный ИИ-API
+        logger.info("Генерируем текст сказки")
         fairy_tale_text = await text_generate.generate_fairy_tale(title=theme)
-        return {
+        logger.info("Генерируем изображение")
+        image = await image_generate.generate_and_download(title=theme, save_dir="./generated_images")
+
+        response_data = {
             "success": True,
             "theme": theme,
             "story": fairy_tale_text
+        }
+
+        if image:
+            response_data["image"] = {
+                    "file_id": os.path.basename(image).replace(".jpg", ""),
+                    "path": image,
                 }
+        else:
+            response_data["message"] = "Изображения не сгенерированы"
+
+        return response_data
+
     except Exception as e:
-        logger.error(f"Не удалось сгенерировать сказку: {e}")
+        logger.error(f"Ошибка генерации: {e}")
         raise HTTPException(status_code=500, detail=f"Ошибка генерации: {str(e)}")
+
     finally:
+        # Закрываем сессии
         await text_generate.close()
+        await image_generate.close()
         logger.info("Сессии закрыты")
