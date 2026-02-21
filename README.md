@@ -3,27 +3,16 @@ Fairy tale generation online - Волшебный генератор сказо�
 
 ## Установка проекта
 - Клонируйте репозиторий - git clone https://github.com/PetruschenkoEgor/fairy_tale_generation_online.git
-- Установите зависимостей
-    - Для poetry:
-        - Если Poetry ещё не установлен: pip install poetry
-        - Создание виртуального окружения и установка зависимостей: poetry install
-        - Активация виртуального окружения: poetry shell
-    - Для pip:
-        - Создание виртуального окружения: python -m venv venv
-        - Активация (Windows): venv\Scripts\activate
-        - Активация (Linux/Mac): source venv/bin/activate
-        - Установка из requirements.txt: pip install -r requirements.txt
-- Настройте переменные окружения по примеру из файла .env.example
+- Настройте переменные окружения по примеру из файла .env.example(.env должен находится в той же директории, в которой .env.example)
 
-## Запуск проекта
-Запуск backend:
-- Находясь в корне проекта введите в терминале команду: uvicorn backend.main:app --reload --port 8000
-
-Запуск frontend:
-- Перейдите в директорию frontend: cd frontend
-- Введите команду: npm run dev
+## Запуск проекта(Проект обернут в Docker)
+Запуск проекта с Docker:
+- Сборка образов: docker-compose up --build
+- Запуск: docker-compose up
 
 Для генерации сказки перейдите http://localhost:5173/
+
+Для того, что бы прослушать сказку, нужно ввести название сказки, поставить галочку на Озвучить сказку, после генерации текста и картинки нажать кнопку Слушать
 
 ## Улучшения(если бы это был полноценный проект можно реализовать)
 - В промпт для генерации картинки можно передавать summary о сказке - тогда будет более точная генерация изображения

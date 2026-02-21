@@ -3,11 +3,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-# .env(без этого не видит .env)
-env_path = Path(__file__).parent.parent / ".env"
-
-if env_path.exists():
-    load_dotenv(dotenv_path=env_path)
+load_dotenv()
 
 # GigaChat
 GIGA_CHAT_CLIENT_ID = os.getenv("GIGA_CHAT_CLIENT_ID")

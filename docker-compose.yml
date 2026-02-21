@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    container_name: fairy-tale-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - GIGA_CHAT_CLIENT_ID=${GIGA_CHAT_CLIENT_ID}
+      - GIGA_CHAT_CLIENT_SECRET=${GIGA_CHAT_CLIENT_SECRET}
+      - GIGA_CHAT_AUTH_API_URL=${GIGA_CHAT_AUTH_API_URL}
+      - GIGA_CHAT_API_CHAT_URL=${GIGA_CHAT_API_CHAT_URL}
+      - GIGA_CHAT_SCOPE=${GIGA_CHAT_SCOPE}
+      - GIGA_CHAT_API_FILE_URL=${GIGA_CHAT_API_FILE_URL}
+    volumes:
+      - ./backend:/app/backend
+      - ./generated_images:/app/generated_images
+      - ./generated_audio:/app/generated_audio
+      - ./logs:/app/logs
+    networks:
+      - fairy-tale-network
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    container_name: fairy-tale-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - fairy-tale-network
+    restart: unless-stopped
+
+networks:
+  fairy-tale-network:
+    driver: bridge
