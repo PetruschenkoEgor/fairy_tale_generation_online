@@ -1,5 +1,5 @@
 import logging
-from typing import Optional, Dict, Any
+from typing import Any, Dict, Optional
 
 from backend.api.giga_chat.auth import GigaChatAuth
 from backend.api.giga_chat.base import GigaChatBase
@@ -14,14 +14,14 @@ class GigaChatTextGenerator(GigaChatBase):
         super().__init__(auth)
 
     async def generate(
-            self,
-            prompt: str,
-            system_prompt: Optional[str] = None,
-            model: str = "GigaChat-2",
-            temperature: float = 0.8,
-            max_tokens: int = 200,
-            top_p: Optional[float] = None,
-            repetition_penalty: Optional[float] = 1.1,
+        self,
+        prompt: str,
+        system_prompt: Optional[str] = None,
+        model: str = "GigaChat-2",
+        temperature: float = 0.8,
+        max_tokens: int = 200,
+        top_p: Optional[float] = None,
+        repetition_penalty: Optional[float] = 1.1,
     ) -> str:
         """
         Генерирует текст по промпту.
@@ -41,22 +41,16 @@ class GigaChatTextGenerator(GigaChatBase):
         messages = []
 
         if system_prompt:
-            messages.append({
-                "role": "system",
-                "content": system_prompt
-            })
+            messages.append({"role": "system", "content": system_prompt})
 
-        messages.append({
-            "role": "user",
-            "content": prompt
-        })
+        messages.append({"role": "user", "content": prompt})
 
         payload: Dict[str, Any] = {
             "model": model,
             "messages": messages,
             "temperature": temperature,
             "max_tokens": max_tokens,
-            "stream": False
+            "stream": False,
         }
 
         if top_p is not None:
@@ -73,15 +67,15 @@ class GigaChatTextGenerator(GigaChatBase):
             raise ValueError("Не удалось извлечь текст из ответа") from e
 
     async def generate_fairy_tale(
-            self,
-            title: str,
-            user_length: str = "Сказка должна быть очень короткой, 5-10 предложений.",
-            role: str = "профессиональный детский писатель.",
-            style: str = "добрые и волшебные",
-            age_group: str = "для детей",
-            characteristic: str = "добрые, поучительные и интересные",
-            system_length: str = "Твои сказки короткие 5-10 предложений.",
-            **kwargs
+        self,
+        title: str,
+        user_length: str = "Сказка должна быть очень короткой, 5-10 предложений.",
+        role: str = "профессиональный детский писатель.",
+        style: str = "добрые и волшебные",
+        age_group: str = "для детей",
+        characteristic: str = "добрые, поучительные и интересные",
+        system_length: str = "Твои сказки короткие 5-10 предложений.",
+        **kwargs,
     ) -> str:
         """Генерация сказки."""
         system_prompt = (
@@ -93,8 +87,4 @@ class GigaChatTextGenerator(GigaChatBase):
 
         user_prompt = f"Напиши сказку на тему: {title}. {user_length}"
 
-        return await self.generate(
-            prompt=user_prompt,
-            system_prompt=system_prompt,
-            **kwargs
-        )
+        return await self.generate(prompt=user_prompt, system_prompt=system_prompt, **kwargs)

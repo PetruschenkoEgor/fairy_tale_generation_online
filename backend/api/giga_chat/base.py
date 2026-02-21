@@ -1,6 +1,7 @@
-import logging
 import asyncio
-from typing import Dict, Any, Optional
+import logging
+from typing import Any, Dict, Optional
+
 import aiohttp
 
 from backend.api.giga_chat.auth import GigaChatAuth
@@ -14,6 +15,7 @@ class GigaChatBase:
     Базовый класс для генерации текста и изображений.
     Использует GigaChatAuth для авторизации.
     """
+
     # Url для генерации
     CHAT_URL = GIGA_CHAT_API_CHAT_URL
 
@@ -54,10 +56,10 @@ class GigaChatBase:
         session = await self._get_session()
 
         async with session.post(
-                self.CHAT_URL,
-                headers=headers,
-                json=payload,
-                ssl=False  # ssl=False - только для тестов, для продакшена - установить официальный сертификат НУЦ Минцифры
+            self.CHAT_URL,
+            headers=headers,
+            json=payload,
+            ssl=False,  # ssl=False - только для тестов, для продакшена-установить официальный сертификат НУЦ Минцифры
         ) as response:
             if response.status == 200:
                 return await response.json()
@@ -70,10 +72,11 @@ class GigaChatBase:
                 new_headers = await self.auth.get_headers()
                 # Создаем новый запрос
                 async with session.post(
-                        self.CHAT_URL,
-                        headers=new_headers,
-                        json=payload,
-                        ssl=False  # ssl=False - только для тестов, для продакшена - установить официальный сертификат НУЦ Минцифры
+                    self.CHAT_URL,
+                    headers=new_headers,
+                    json=payload,
+                    ssl=False,  # ssl=False - только для тестов, для продакшена -
+                        # установить официальный сертификат НУЦ Минцифры
                 ) as retry_response:
                     if retry_response.status == 200:
                         return await retry_response.json()

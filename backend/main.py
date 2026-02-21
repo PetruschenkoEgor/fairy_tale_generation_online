@@ -1,13 +1,11 @@
-import asyncio
 import logging
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-# from openai import OpenAI
-from dotenv import load_dotenv
 from starlette.staticfiles import StaticFiles
 
 from backend.api.giga_chat.auth import GigaChatAuth
@@ -29,7 +27,8 @@ os.makedirs(IMAGES_DIR, exist_ok=True)
 # Раздаем статические файлы
 app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
 
-FRONTEND_URL = os.getenv("FRONTEND_URL")
+# Запросы только отсюда(для CORS)
+FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
 app.add_middleware(
     CORSMiddleware,
@@ -72,18 +71,14 @@ async def generate_fairy_tale(request: ThemeRequest):
         logger.info("Генерируем изображение")
         image = await image_generate.generate_and_download(title=theme, save_dir="./generated_images")
 
-        response_data = {
-            "success": True,
-            "theme": theme,
-            "story": fairy_tale_text
-        }
+        response_data = {"success": True, "theme": theme, "story": fairy_tale_text}
 
         if image:
             image_filename = os.path.basename(image)
             response_data["image"] = {
                 "file_id": image_filename.replace(".jpg", ""),
                 "path": image,
-                "url": f"/images/{image_filename}"  # Отдаем готовый URL
+                "url": f"/images/{image_filename}",  # Отдаем готовый URL
             }
         else:
             response_data["message"] = "Изображения не сгенерированы"

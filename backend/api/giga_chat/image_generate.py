@@ -1,7 +1,7 @@
+import asyncio
 import logging
 import re
-import asyncio
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Optional
 
 import aiohttp
 
@@ -26,12 +26,7 @@ class GigaChatImageGenerator(GigaChatBase):
         super().__init__(auth)
 
     async def generate(
-            self,
-            prompt: str,
-            model: str = "GigaChat-2",
-            temperature: float = 0.9,
-            max_tokens: int = 200,
-            **kwargs
+        self, prompt: str, model: str = "GigaChat-2", temperature: float = 0.9, max_tokens: int = 200, **kwargs
     ) -> List[str]:
         """
         Генерирует изображения по промпту.
@@ -48,15 +43,10 @@ class GigaChatImageGenerator(GigaChatBase):
         """
         payload = {
             "model": model,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
+            "messages": [{"role": "user", "content": prompt}],
             "function_call": "auto",  # Включаем функции text2image для генерации изображения
             "temperature": temperature,
-            "max_tokens": max_tokens
+            "max_tokens": max_tokens,
         }
 
         result = await self._make_request_with_retry(payload)
@@ -112,7 +102,7 @@ class GigaChatImageGenerator(GigaChatBase):
                 data = await response.read()
 
                 if save_path:
-                    with open(save_path, 'wb') as f:
+                    with open(save_path, "wb") as f:
                         f.write(data)
                     logger.info(f"Изображение сохранено: {save_path}")
 
@@ -123,12 +113,12 @@ class GigaChatImageGenerator(GigaChatBase):
                 raise aiohttp.ClientError(f"Download failed: {response.status} - {error_text}")
 
     async def generate_and_download(
-            self,
-            title: str,
-            style: str = "добрая и волшебная",
-            age_group: str = "для детей",
-            save_dir: Optional[str] = None,
-            **kwargs
+        self,
+        title: str,
+        style: str = "добрая и волшебная",
+        age_group: str = "для детей",
+        save_dir: Optional[str] = None,
+        **kwargs,
     ) -> Optional[str]:
         """Генерирует изображения и сразу скачивает их(одно изображение)."""
         import os

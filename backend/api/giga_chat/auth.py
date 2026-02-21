@@ -1,16 +1,19 @@
 import base64
 import logging
-from datetime import datetime, timedelta
-from typing import Optional, Dict
-import aiohttp
 import uuid
+from datetime import datetime, timedelta
+from typing import Dict, Optional
 
-from backend.config.config import GIGA_CHAT_SCOPE, GIGA_CHAT_AUTH_API_URL
+import aiohttp
+
+from backend.config.config import GIGA_CHAT_AUTH_API_URL, GIGA_CHAT_SCOPE
+
 logger = logging.getLogger(__name__)
 
 
 class GigaChatAuth:
     """Авторизация в GigaChat."""
+
     def __init__(self, client_id: str, client_secret: str):
         self.giga_chat_auth_api_url = GIGA_CHAT_AUTH_API_URL
         self.client_id = client_id
@@ -45,10 +48,10 @@ class GigaChatAuth:
         url = self.giga_chat_auth_api_url
         payload = f"scope={self.scope}"
         headers = {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'Accept': 'application/json',
-            'RqUID': self._generate_rquid(),
-            'Authorization': self.basic_auth
+            "Content-Type": "application/x-www-form-urlencoded",
+            "Accept": "application/json",
+            "RqUID": self._generate_rquid(),
+            "Authorization": self.basic_auth,
         }
 
         try:
@@ -58,7 +61,7 @@ class GigaChatAuth:
                     if response.status == 200:
                         result = await response.json()
                         self.access_token = result.get("access_token")
-                        # expires_at(время до которого действует access_token) приходит в миллисекундах, переводим в секунды
+                        # expires_at(время до которого действует access_token) приходит в мсек, переводим в секунды
                         expires_at_ms = result.get("expires_at")
                         if expires_at_ms:
                             expires_at = datetime.fromtimestamp(expires_at_ms / 1000.0)

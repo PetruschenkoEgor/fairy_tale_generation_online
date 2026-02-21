@@ -1,3 +1,20 @@
+## Проект
+Fairy tale generation online - Волшебный генератор сказок - генерирует короткие сказки(10 предложений) по названию, к сказке так же генерируется изображение(по названию, так как это MVP)
+
+## Установка проекта
+- Клонируйте репозиторий - git clone https://github.com/PetruschenkoEgor/fairy_tale_generation_online.git
+- Установите зависимостей
+    - Для poetry:
+        - Если Poetry ещё не установлен: pip install poetry
+        - Создание виртуального окружения и установка зависимостей: poetry install
+        - Активация виртуального окружения: poetry shell
+    - Для pip:
+        - Создание виртуального окружения: python -m venv venv
+        - Активация (Windows): venv\Scripts\activate
+        - Активация (Linux/Mac): source venv/bin/activate
+        - Установка из requirements.txt: pip install -r requirements.txt
+- Настройте переменные окружения по примеру из файла .env.example
+
 ## Запуск проекта
 Запуск backend:
 - Находясь в корне проекта введите в терминале команду: uvicorn backend.main:app --reload --port 8000
