@@ -12,8 +12,13 @@ function App() {
   const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState('');
 
+  const [audioUrl, setAudioUrl] = useState('');
+  const [withAudio, setWithAudio] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+
   const storyRef = useRef(null);
   const typingTimeoutRef = useRef(null);
+  const audioRef = useRef(null);
 
   // Эффект для плавного скролла при печати текста
   useEffect(() => {
@@ -60,7 +65,8 @@ function App() {
 
     try {
       const response = await axios.post('http://localhost:8000/generate', {
-        theme: theme
+        theme: theme,
+        with_audio: withAudio
       });
 
       if (response.data.success) {
@@ -73,7 +79,12 @@ function App() {
         if (response.data.image) {
             // Используем URL, который пришел с бэкенда
             setImageUrl(`http://localhost:8000${response.data.image.url}`);
-}
+        }
+
+        // Если есть аудио, загружаем его
+        if (response.data.audio) {
+        setAudioUrl(`http://localhost:8000${response.data.audio.url}`);
+        }
       } else {
         setError('Не удалось сгенерировать сказку');
       }
@@ -84,6 +95,21 @@ function App() {
       setLoading(false);
     }
   };
+
+  const playAudio = () => {
+    if (audioRef.current) {
+        audioRef.current.play();
+        setIsPlaying(true);
+        }
+    };
+
+  const stopAudio = () => {
+    if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        setIsPlaying(false);
+        }
+    };
 
   const handleKeyPress = (e) => {
     if (e.key === 'Enter' && !loading) {
@@ -138,6 +164,37 @@ function App() {
               {loading ? 'Сочиняем...' : '✨ Сочинить сказку'}
             </button>
           </div>
+
+          <div style={{ marginBottom: '15px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+  <label style={{ color: 'white', display: 'flex', alignItems: 'center', gap: '5px' }}>
+    <input
+      type="checkbox"
+      checked={withAudio}
+      onChange={(e) => setWithAudio(e.target.checked)}
+      disabled={loading}
+    />
+    Озвучить сказку (женский голос)
+  </label>
+
+  {audioUrl && (
+    <div style={{ display: 'flex', gap: '5px' }}>
+      <audio ref={audioRef} src={audioUrl} />
+      <button
+        onClick={isPlaying ? stopAudio : playAudio}
+        style={{
+          padding: '5px 10px',
+          background: '#4CAF50',
+          color: 'white',
+          border: 'none',
+          borderRadius: '5px',
+          cursor: 'pointer'
+        }}
+      >
+        {isPlaying ? '⏸ Стоп' : '🔊 Слушать'}
+      </button>
+    </div>
+  )}
+</div>
 
           {error && (
             <div style={{ color: '#ff6b6b', marginBottom: '15px', padding: '10px', background: 'rgba(255,255,255,0.9)', borderRadius: '10px' }}>
