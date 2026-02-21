@@ -1,8 +1,10 @@
 import asyncio
 import logging
 import os
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware  # Разрешим запросы с фронта
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 # from openai import OpenAI
 from dotenv import load_dotenv
@@ -19,17 +21,22 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI()
 
+BASE_DIR = Path(__file__).parent.parent
+IMAGES_DIR = BASE_DIR / "generated_images"
 # Создаем директорию для изображений
-os.makedirs("./generated_images", exist_ok=True)
+os.makedirs(IMAGES_DIR, exist_ok=True)
 
 # Раздаем статические файлы
-app.mount("/images", StaticFiles(directory="./generated_images"), name="images")
+app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
+
+FRONTEND_URL = os.getenv("FRONTEND_URL")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=[FRONTEND_URL],
+    allow_methods=["POST", "GET", "OPTIONS"],
+    allow_credentials=True,
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 
@@ -72,10 +79,12 @@ async def generate_fairy_tale(request: ThemeRequest):
         }
 
         if image:
+            image_filename = os.path.basename(image)
             response_data["image"] = {
-                    "file_id": os.path.basename(image).replace(".jpg", ""),
-                    "path": image,
-                }
+                "file_id": image_filename.replace(".jpg", ""),
+                "path": image,
+                "url": f"/images/{image_filename}"  # Отдаем готовый URL
+            }
         else:
             response_data["message"] = "Изображения не сгенерированы"
 

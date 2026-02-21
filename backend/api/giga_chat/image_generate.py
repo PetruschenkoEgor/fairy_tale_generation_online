@@ -127,12 +127,16 @@ class GigaChatImageGenerator(GigaChatBase):
             title: str,
             style: str = "добрая и волшебная",
             age_group: str = "для детей",
-            save_dir: str = ".",
+            save_dir: Optional[str] = None,
             **kwargs
     ) -> Optional[str]:
         """Генерирует изображения и сразу скачивает их(одно изображение)."""
         import os
         from pathlib import Path
+
+        if save_dir is None:
+            base_dir = Path(__file__).parent.parent.parent.parent
+            save_dir = str(base_dir / "generated_images")
 
         # Создаем директорию если её нет
         Path(save_dir).mkdir(parents=True, exist_ok=True)
